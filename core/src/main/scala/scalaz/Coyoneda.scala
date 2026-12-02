@@ -100,7 +100,7 @@ object Coyoneda extends CoyonedaInstances {
     type CG[A] = Coyoneda[G, A]
     val m: (CF ~> CG) = liftT(fg)
     val n: (CG ~> G) = iso[G].to
-    n compose m
+    n.compose(m)
   }
 
   /** Turns a natural transformation F ~> G into CF ~> CG */
@@ -266,7 +266,7 @@ sealed abstract class CoyonedaInstances12 {
 }
 
 private trait CoyonedaFunctor[F[_]] extends Functor[Coyoneda[F, *]] {
-  override def map[A, B](ya: Coyoneda[F, A])(f: A => B): Coyoneda[F, B] = ya map f
+  override def map[A, B](ya: Coyoneda[F, A])(f: A => B): Coyoneda[F, B] = ya.map(f)
 }
 
 private trait CoyonedaFoldable[F[_]] extends Foldable[Coyoneda[F, *]] {

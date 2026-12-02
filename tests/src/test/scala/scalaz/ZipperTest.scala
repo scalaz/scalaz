@@ -13,7 +13,7 @@ import scalaz.Maybe.just
 object ZipperTest extends SpecLite {
 
   "Zipper From LazyList" ! forAll { (xs: LazyList[Int]) =>
-    (xs.toZipper map (_.toLazyList)).getOrElse(LazyList()) === xs
+    (xs.toZipper.map(_.toLazyList)).getOrElse(LazyList()) === xs
   }
 
   "Mapping on a zipper should be the same as mapping on the elements of the stream" ! forAll { (xs: LazyList[Int], a: Int) =>
@@ -182,7 +182,7 @@ object ZipperTest extends SpecLite {
     (
       for (z <- xs.zipperEnd; zn <- z.deleteRight)
         yield zn.lefts.length must_===(z.lefts.length - 1)
-    ) getOrElse ( xs.length mustBe_<(2) )
+    ).getOrElse( xs.length mustBe_<(2) )
   }
 
   "deleteRight moves the focus to the right or if not possible left" ! forAll { (z: Zipper[Int]) =>
@@ -210,7 +210,7 @@ object ZipperTest extends SpecLite {
     (
       for (z <- xs.zipperEnd; zn <- z.deleteLeft)
         yield zn.lefts.length must_===(z.lefts.length - 1)
-    ) getOrElse (xs.length mustBe_<(2))
+    ).getOrElse (xs.length mustBe_<(2))
   }
 
   "deleteLeft moves the focus to the left or if not possible right" ! forAll { (z: Zipper[Int]) =>
@@ -221,14 +221,14 @@ object ZipperTest extends SpecLite {
         if (z.lefts.length > 0) zd.focus must_===(z.lefts(0))
         else                    zd.focus must_===(z.rights(0))
       }
-    ) getOrElse((z.lefts.isEmpty must_==(true)) and (z.rights.isEmpty must_==(true)))
+    ).getOrElse((z.lefts.isEmpty must_==(true)) and (z.rights.isEmpty must_==(true)))
   }
 
   "DeleteLeftC Affects Lengths" ! forAll { (xs: LazyList[Int]) =>
     (
       for (z <- xs.zipperEnd; zn <- z.deleteLeftC)
         yield zn.lefts.length must_===(z.lefts.length - 1)
-    ) getOrElse (xs.length mustBe_<(2))
+    ).getOrElse (xs.length mustBe_<(2))
   }
 
   "deleteLeftC moves the focus to the left or if not possible to the last element" ! forAll { (z: Zipper[Int]) =>
@@ -239,7 +239,7 @@ object ZipperTest extends SpecLite {
         if (z.lefts.length > 0) zd.focus must_===(z.lefts(0))
         else                    zd.focus must_===(z.rights.last)
       }
-    ) getOrElse((z.lefts.isEmpty must_==(true)) and (z.rights.isEmpty must_==(true)))
+    ).getOrElse((z.lefts.isEmpty must_==(true)) and (z.rights.isEmpty must_==(true)))
   }
 
   "deleteLeftCOr should return Some of deleteLeftC or an alternative" ! forAll { (z: Zipper[Int], alt: Zipper[Int]) =>
@@ -264,7 +264,7 @@ object ZipperTest extends SpecLite {
     (
       for (z <- xs.toZipper; zn <- z.deleteLeft)
         yield zn.rights.length must_===(z.rights.length - 1)
-    ) getOrElse (xs.length mustBe_<(2))
+    ).getOrElse(xs.length mustBe_<(2))
   }
 
   "deleteLeftOr should return Some of deleteLeft or an alternative" ! forAll { (z: Zipper[Int], alt: Zipper[Int]) =>
@@ -285,14 +285,14 @@ object ZipperTest extends SpecLite {
     (
       for (z <- xs.zipperEnd; zn <- z.deleteRightC)
         yield zn.rights.length must_===(z.lefts.length - 1)
-    ) getOrElse (xs.length mustBe_<(2))
+    ).getOrElse(xs.length mustBe_<(2))
   }
 
   "DeleteLeftC Affects Lengths and Cycles to end if at start" ! forAll { (xs: LazyList[Int]) =>
     (
       for (z <- xs.toZipper; zn <- z.deleteLeftC)
         yield zn.lefts.length must_===(z.rights.length - 1)
-    ) getOrElse (xs.length mustBe_<(2))
+    ).getOrElse(xs.length mustBe_<(2))
   }
 
   "Move" ! forAll { (xs: LazyList[Int], ys: LazyList[Int], f: Int, n: Short) =>
@@ -376,14 +376,14 @@ object ZipperTest extends SpecLite {
 
   "Find" ! forAll { (xs: LazyList[Int], ys: LazyList[Int], f: Int, n: Int, m: Int) =>
     val p = (i: Int) => i < n && i > m
-    zipper(xs, f, ys).findZ(p) map { z => p(z.focus) } getOrElse !(xs.find(p).isDefined || ys.find(p).isDefined || p(f))
+    zipper(xs, f, ys).findZ(p).map{ z => p(z.focus) }.getOrElse(!(xs.find(p).isDefined || ys.find(p).isDefined || p(f)))
   }
 
   "findZ shouldn't change elements" ! forAll { (xs: LazyList[Int], ys: LazyList[Int], f: Int, n: Int, m: Int) =>
     val p = (i: Int) => i < n && i > m
     zipper(xs, f, ys).findZ(p).map {
       _.toLazyList == zipper(xs, f, ys).toLazyList
-    } getOrElse !(xs.find(p).isDefined || ys.find(p).isDefined || p(f))
+    }.getOrElse(!(xs.find(p).isDefined || ys.find(p).isDefined || p(f)))
   }
 
   "findZor returns some of find or an alternative" ! forAll {

@@ -51,7 +51,7 @@ trait Foldable[F[_]]  { self =>
   /**Left-associative fold of a structure. */
   def foldLeft[A, B](fa: F[A], z: B)(f: (B, A) => B): B = {
     import Dual._, Endo._, syntax.std.all._
-    Tag.unwrap(foldMap(fa)((a: A) => Dual(Endo.endo(f.flip.curried(a))))(using dualMonoid)) apply (z)
+    Tag.unwrap(foldMap(fa)((a: A) => Dual(Endo.endo(f.flip.curried(a))))(using dualMonoid)).apply(z)
   }
 
   /**Right-associative, monadic fold of a structure. */
@@ -126,7 +126,7 @@ trait Foldable[F[_]]  { self =>
 
   /** map elements in a Foldable with a monadic function and return the first element that is mapped successfully */
   final def findMapM[M[_]: Monad, A, B](fa: F[A])(f: A => M[Option[B]]): M[Option[B]] =
-    toEphemeralStream(fa) findMapM f
+    toEphemeralStream(fa).findMapM(f)
 
   def findLeft[A](fa: F[A])(f: A => Boolean): Option[A] =
     foldLeft[A, Option[A]](fa, None)((b, a) => b.orElse(if(f(a)) Some(a) else None))
@@ -440,7 +440,7 @@ object Foldable {
    */
   trait FromFoldMap[F[_]] extends Foldable[F] {
     override def foldRight[A, B](fa: F[A], z: => B)(f: (A, => B) => B) =
-      foldMap(fa)((a: A) => Endo.endoByName[B](f(a, _))) apply z
+      foldMap(fa)((a: A) => Endo.endoByName[B](f(a, _))).apply(z)
   }
 
   /**
