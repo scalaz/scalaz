@@ -19,7 +19,7 @@ object MixedBag {
     import syntax.monoid._
 
     1 |+| 2
-    1 mappend 2
+    1.mappend(2)
     some(1) |+| some(2)
     some(1) |+| mzero[Option[Int]]
 
@@ -84,7 +84,7 @@ object MixedBag {
     import syntax.compose._
 
     val f = kleisli((i: Int) => some(i))
-    f map (i => i * 2) map (x => println(x)) run 3
+    f.map(i => i * 2).map(x => println(x)) run 3
 
     val K = Arrow[λ[(α,β)=>Kleisli[Option,α,β]]]
     f >>> K.arr(i => i * 2) >>> K.arr(x => println(x)) run 3

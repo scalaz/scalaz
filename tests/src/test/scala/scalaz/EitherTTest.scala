@@ -71,7 +71,7 @@ object EitherTTest extends SpecLite {
     val inc: EitherTComputation[Int] = EitherT.rightT(() => counter.incrementAndGet())
     val other: EitherTComputation[Int] = EitherT.rightT(() => 0) // does nothing
 
-    (inc orElse other).run.apply() must_== \/-(1)
+    inc.orElse(other).run.apply() must_== \/-(1)
     counter.get() must_== 1
   }
 

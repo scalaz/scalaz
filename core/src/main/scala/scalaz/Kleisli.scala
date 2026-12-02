@@ -287,7 +287,7 @@ object Kleisli extends KleisliInstances {
     kleisli(a => Applicative[M].point(a))
 
   def local[M[_], A, R](f: R => R)(fa: Kleisli[M, R, A]): Kleisli[M, R, A] =
-    fa local f
+    fa.local(f)
 
   import Isomorphism.{ <~>, IsoFunctorTemplate }
   def iso[D[_], I, O[_]](
@@ -329,7 +329,7 @@ private trait KleisliDecidable[F[_], R] extends Decidable[Kleisli[F, R, *]] with
 private trait KleisliFunctor[F[_], R] extends Functor[Kleisli[F, R, *]] {
   implicit def F: Functor[F]
   override def map[A, B](fa: Kleisli[F, R, A])(f: A => B): Kleisli[F, R, B] =
-    fa map f
+    fa.map(f)
 }
 
 private trait KleisliApply[F[_], R] extends Apply[Kleisli[F, R, *]] with KleisliFunctor[F, R] {
@@ -348,7 +348,7 @@ private trait KleisliDistributive[F[_], R] extends Distributive[Kleisli[F, R, *]
 private trait KleisliBind[F[_], R] extends Bind[Kleisli[F, R, *]] with KleisliApply[F, R] {
   implicit def F: Bind[F]
   override final def bind[A, B](fa: Kleisli[F, R, A])(f: A => Kleisli[F, R, B]) =
-    fa flatMap f
+    fa.flatMap(f)
 }
 
 private trait KleisliApplicative[F[_], R] extends Applicative[Kleisli[F, R, *]] with KleisliApply[F, R] {
@@ -407,7 +407,7 @@ private trait KleisliMonadError[F[_], E, R] extends MonadError[Kleisli[F, R, *],
 }
 
 private trait KleisliContravariant[F[_], X] extends Contravariant[Kleisli[F, *, X]] {
-  def contramap[A, B](fa: Kleisli[F, A, X])(f: B => A) = fa local f
+  def contramap[A, B](fa: Kleisli[F, A, X])(f: B => A) = fa.local(f)
 }
 
 //
@@ -427,9 +427,9 @@ private trait KleisliStrong[F[_]] extends Strong[Kleisli[F, *, *]] {
       case (c, a) => F.map(f.run(a))((b: B) => (c, b))
     }
 
-  override def mapfst[A, B, C](fa: Kleisli[F, A, B])(f: C => A) = fa local f
+  override def mapfst[A, B, C](fa: Kleisli[F, A, B])(f: C => A) = fa.local(f)
 
-  override def mapsnd[A, B, C](fa: Kleisli[F, A, B])(f: B => C) = fa map f
+  override def mapsnd[A, B, C](fa: Kleisli[F, A, B])(f: B => C) = fa.map(f)
 }
 
 private trait KleisliProChoice[F[_]] extends ProChoice[Kleisli[F, *, *]] with KleisliStrong[F] {

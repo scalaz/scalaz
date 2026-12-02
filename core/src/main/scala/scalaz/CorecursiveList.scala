@@ -138,10 +138,10 @@ object CorecursiveList extends CorecursiveListInstances {
         val ff = ff0
         def bstep(sa: fa.S, ffs: Maybe[(ff.S, A => B)])
             : Maybe[((fa.S, Maybe[(ff.S, A => B)]), B)] = ffs match {
-          case Empty() => ff.step(ff.init) flatMap (st => bstep(sa, just(st)))
+          case Empty() => ff.step(ff.init).flatMap(st => bstep(sa, just(st)))
           case Just((sf, f)) =>
-            (fa.step(sa) map {case (sa, a) => ((sa, ffs), f(a))}
-              orElse ff.step(sf).flatMap(st => bstep(fa.init, just(st))))
+            ((fa.step(sa) map {case (sa, a) => ((sa, ffs), f(a))})
+              .orElse(ff.step(sf).flatMap(st => bstep(fa.init, just(st)))))
         }
         CorecursiveList((fa.init, Empty(): Maybe[(ff.S, A => B)])
                       )(bstep.tupled)
@@ -153,9 +153,9 @@ object CorecursiveList extends CorecursiveListInstances {
           case Empty() => fa.step(sa) flatMap {case (sa, a) =>
             bstep(sa, just(f(a)))
           }
-          case Just(fb) => fb.step(fb.init) map {
+          case Just(fb) => (fb.step(fb.init) map {
             case (sb, b) => ((sa, just(CorecursiveList(sb)(fb.step))), b)
-          } orElse bstep(sa, Empty())
+          }).orElse(bstep(sa, Empty()))
         }
         CorecursiveList((fa.init, Empty(): Maybe[CorecursiveList[B]])){
           case (sa, mfb) => bstep(sa, mfb)
@@ -217,8 +217,8 @@ object CorecursiveList extends CorecursiveListInstances {
           ra.value.step(rs) map {case (rs, a) => (\/-(rs): SS, a)}
         CorecursiveList(-\/(la.init): SS){
           case -\/(ls) =>
-            (la.step(ls) map {case (ls, a) => (-\/(ls): SS, a)}
-              orElse rightStep(ra.value.init))
+            ((la.step(ls) map {case (ls, a) => (-\/(ls): SS, a)})
+              .orElse(rightStep(ra.value.init)))
           case \/-(rs) =>
             rightStep(rs)
         }

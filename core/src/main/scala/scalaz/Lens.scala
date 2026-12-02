@@ -29,16 +29,16 @@ sealed abstract class LensFamily[A1, A2, B1, B2] {
   import BijectionT._
 
   def xmapA[X1, X2](f: A2 => X2)(g: X1 => A1): LensFamily[X1, X2, B1, B2] =
-    lensFamily(x => run(g(x)) map f)
+    lensFamily(x => run(g(x)).map(f))
 
   def xmapbA[X, A >: A2 <: A1](b: Bijection[A, X]): LensFamily[X, X, B1, B2] =
-    xmapA(b to _)(b from _)
+    xmapA(b.to(_))(b.from(_))
 
   def xmapB[X1, X2](f: B1 => X1)(g: X2 => B2): LensFamily[A1, A2, X1, X2] =
     lensFamily(a => run(a).xmap(f)(g))
 
   def xmapbB[X, B >: B1 <: B2](b: Bijection[B, X]): LensFamily[A1, A2, X, X] =
-    xmapB(b to _)(b from _)
+    xmapB(b.to(_))(b.from(_))
 
   def get(a: A1): B1 =
     run(a).pos
@@ -77,7 +77,7 @@ sealed abstract class LensFamily[A1, A2, B1, B2] {
     IndexedState(a => {
       val c = run(a)
       val b = f(c.pos)
-      (c put b, b)
+      (c.put(b), b)
     })
 
   /** Modify the portion of the state viewed through the lens and return its new value. */
@@ -91,7 +91,7 @@ sealed abstract class LensFamily[A1, A2, B1, B2] {
     IndexedState(a => {
       val c = run(a)
       val o = c.pos
-      (c put f(o), o)
+      (c.put(f(o)), o)
     })
 
   /** Modify the portion of the state viewed through the lens and return its old value. alias for `modo`
@@ -174,7 +174,7 @@ sealed abstract class LensFamily[A1, A2, B1, B2] {
   def <=<[C1, C2](that: LensFamily[C1, C2, A1, A2]): LensFamily[C1, C2, B1, B2] = compose(that)
 
   def andThen[C1, C2](that: LensFamily[B1, B2, C1, C2]): LensFamily[A1, A2, C1, C2] =
-    that compose this
+    that.compose(this)
 
   /** alias for `andThen` */
   def >=>[C1, C2](that: LensFamily[B1, B2, C1, C2]): LensFamily[A1, A2, C1, C2] = andThen(that)
@@ -183,9 +183,9 @@ sealed abstract class LensFamily[A1, A2, B1, B2] {
   def sum[C1, C2](that: => LensFamily[C1, C2, B1, B2]): LensFamily[A1 \/ C1, A2 \/ C2, B1, B2] =
     lensFamily{
       case -\/(a) =>
-        run(a) map  (\/.left)
+        run(a).map(\/.left)
       case \/-(c) =>
-        that run c map (\/.right)
+        that.run(c).map(\/.right)
     }
 
   /** Alias for `sum` */
@@ -209,7 +209,7 @@ sealed abstract class LensFamily[A1, A2, B1, B2] {
       B.equal(run(run(a).put(b): A).pos, b)
     def doubleSet[A >: A2 <: A1, B >: B1 <: B2](a: A, b1: B, b2: B)(implicit A: Equal[A]): Boolean = {
       val r = run(a)
-      A.equal(run(r.put(b1): A) put b2, r put b2)
+      A.equal(run(r.put(b1): A).put(b2), r.put(b2))
     }
   }
 
@@ -276,7 +276,7 @@ trait LensFamilyFunctions {
       case \/-(r) => Store(_ => false, r)
     }, {
       val x = q.pos
-      if(q put x) -\/(x) else \/-(x)
+      if(q.put(x)) -\/(x) else \/-(x)
     }))
 
   def factorLensFamily[A1, A2, B1, B2, C1, C2]: LensFamily[((A1, B1) \/ (A1, C1)), ((A2, B2) \/ (A2, C2)), (A1, B1 \/ C1), (A2, B2 \/ C2)] =
@@ -370,7 +370,7 @@ trait LensFunctions extends LensFamilyFunctions {
   def applyLens[A, B](k: B => A)(implicit e: Equal[A]): Store[A, B] @> B =
     lens(q => {
       val x = Need(q.pos)
-      val y = Need(q put x.value)
+      val y = Need(q.put(x.value))
       Store(b =>
         Store(w => if(e.equal(x.value, w)) b else y.value, x.value), y.value)
     })
@@ -381,7 +381,7 @@ trait LensFunctions extends LensFamilyFunctions {
       case \/-(r) => Store(_ => false, r)
     }, {
       val x = q.pos
-      if(q put x) -\/(x) else \/-(x)
+      if(q.put(x)) -\/(x) else \/-(x)
     }))
 
   def factorLens[A, B, C]: ((A, B) \/ (A, C)) @> (A, B \/ C) =
@@ -432,12 +432,12 @@ abstract class LensInstances extends LensInstances0 {
       def unzip[A, B](a: LensFamily[S, R, (A, B), (A, B)]) =
         (
           lensFamily(x => {
-            val c = a run x
+            val c = a.run(x)
             val (p, q) = c.pos
             IndexedStore(a => c.put((a, q)): R, p)
           })
         , lensFamily(x => {
-          val c = a run x
+          val c = a.run(x)
           val (p, q) = c.pos
           IndexedStore(a => c.put((p, a)): R, q)
         })
@@ -656,9 +656,9 @@ private[scalaz] trait LensCategory
   def choice[A, B, C](f: => Lens[A, C], g: => Lens[B, C]): Lens[A \/ B, C] =
     LensFamily.lens {
       case -\/(a) =>
-        f run a map (\/.left)
+        f.run(a).map(\/.left)
       case \/-(b) =>
-        g run b map (\/.right)
+        g.run(b).map(\/.right)
     }
 
   def split[A, B, C, D](f: Lens[A, B], g: Lens[C, D]): Lens[(A,  C), (B, D)] =

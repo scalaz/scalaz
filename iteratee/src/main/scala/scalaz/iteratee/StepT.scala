@@ -50,7 +50,7 @@ sealed abstract class StepT[E, F[_], A] {
     )
 
   def doneValueOr(a: => A): A =
-    doneValue getOrElse a
+    doneValue.getOrElse(a)
 
   def mapDoneValueOr[Z](k: (=> A) => Z, z: => Z): Z =
     fold(
@@ -65,7 +65,7 @@ sealed abstract class StepT[E, F[_], A] {
     )
 
   def doneInputOr(a: => Input[E]): Input[E] =
-    doneInput getOrElse a
+    doneInput.getOrElse(a)
 
   def mapDoneInputOr[Z](k: (=> Input[E]) => Z, z: => Z): Z =
     fold(

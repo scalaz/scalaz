@@ -121,7 +121,7 @@ trait LazyListInstances {
           case _ => Maybe.empty
         }(using Reducer.ReverseListReducer[B])
 
-      val rev: F[List[B]] = revOpt getOrElse F.point(Nil)
+      val rev: F[List[B]] = revOpt.getOrElse(F.point(Nil))
 
       F.map(rev)((rev) => rev.foldLeft(LazyList[B]())((r, c) => c +: r))
     }

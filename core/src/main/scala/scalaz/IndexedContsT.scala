@@ -48,7 +48,7 @@ final case class IndexedContsT[W[_], R, O, M[_], A](_run: W[A => M[O]] => M[R]) 
 
   def bmap[X >: R <: O, Z](f: Bijection[X, Z])(implicit M: Functor[M], W: Functor[W]): ContsT[W, Z, M, A] =
     IndexedContsT { wami =>
-      M.map(run(W.map(wami) { ami => { a => M.map(ami(a))(f from _) } }))(f to _)
+      M.map(run(W.map(wami) { ami => { a => M.map(ami(a))(f.from(_)) } }))(f.to(_))
     }
 
   def plus(that: IndexedContsT[W, R, O, M, A])(implicit M: Plus[M]): IndexedContsT[W, R, O, M, A] =

@@ -165,7 +165,7 @@ private trait ListTDecidable[F[_]] extends Decidable[ListT[F, *]] {
 
 private trait ListTFunctor[F[_]] extends Functor[ListT[F, *]] {
  implicit def F: Functor[F]
- override def map[A, B](fa: ListT[F, A])(f: A => B): ListT[F, B] = fa map f
+ override def map[A, B](fa: ListT[F, A])(f: A => B): ListT[F, B] = fa.map(f)
 }
 
 private trait ListTSemigroup[F[_], A] extends Semigroup[ListT[F, A]] {
@@ -182,7 +182,7 @@ private trait ListTMonoid[F[_], A] extends Monoid[ListT[F, A]] with ListTSemigro
 private trait ListTMonadPlus[F[_]] extends MonadPlus[ListT[F, *]] with ListTFunctor[F] {
   implicit def F: Monad[F]
 
-  def bind[A, B](fa: ListT[F, A])(f: A => ListT[F, B]): ListT[F, B] = fa flatMap f
+  def bind[A, B](fa: ListT[F, A])(f: A => ListT[F, B]): ListT[F, B] = fa.flatMap(f)
 
   def point[A](a: => A): ListT[F, A] = a :: ListT.empty[F, A]
 

@@ -349,7 +349,7 @@ sealed abstract class TheseInstances extends TheseInstances0 {
   implicit def TheseBand[A: Band, B: Band]: Band[A \&/ B] =
     new Band[A \&/ B] {
       def append(f1: A \&/ B, f2: => A \&/ B) =
-        f1 append f2
+        f1.append(f2)
     }
 }
 
@@ -367,10 +367,10 @@ sealed abstract class TheseInstances0 extends TheseInstances1 {
         \&/.tailrecM(a)(f)
 
       override def map[A, B](x: L \&/ A)(f: A => B) =
-        x map f
+        x.map(f)
 
       def bind[A, B](fa: L \&/ A)(f: A => L \&/ B) =
-        fa flatMap f
+        fa.flatMap(f)
 
       def point[A](a: => A): L \&/ A =
         \&/.That(a)
@@ -431,10 +431,10 @@ sealed abstract class TheseInstances1 {
   implicit def TheseInstance1[L]: Traverse[\&/[L, *]] & Cobind[\&/[L, *]] =
     new Traverse[\&/[L, *]] with Cobind[\&/[L, *]] {
       def traverseImpl[G[_] : Applicative, A, B](fa: L \&/ A)(f: A => G[B]) =
-        fa traverse f
+        fa.traverse(f)
 
       override def foldMap[A, B](fa: L \&/ A)(f: A => B)(implicit F: Monoid[B]) =
-        fa foldMap f
+        fa.foldMap(f)
 
       override def foldRight[A, B](fa: L \&/ A, z: => B)(f: (A, => B) => B) =
         fa.foldRight(z)(f)
