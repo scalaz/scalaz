@@ -140,7 +140,7 @@ trait EnumerateeTFunctions {
   def splitOn[E, F[_], G[_]](p: E => Boolean)(implicit F: Applicative[F], FE: Monoid[F[E]], G: Monad[G]): EnumerateeT[E, F[E], G] =
     new EnumerateeT[E, F[E], G] {
       def apply[A] = {
-        (takeWhile[E, F](p).up[G] flatMap (xs => drop[E, G](1).map(_ => xs))).sequenceI.apply[A]
+        takeWhile[E, F](p).up[G].flatMap(xs => drop[E, G](1).map(_ => xs)).sequenceI.apply[A]
       }
     }
 

@@ -20,17 +20,17 @@ final case class LazyEitherT[F[_], A, B](run: F[LazyEither[A, B]]) {
     F.map(run)(_.swap)
 
   def getOrElse(default: => B)(implicit F: Functor[F]): F[B] =
-    F.map(run)(_ getOrElse default)
+    F.map(run)(_.getOrElse(default))
 
   /** Return the right value of this disjunction or the given default if left. Alias for `getOrElse` */
   def |(default: => B)(implicit F: Functor[F]): F[B] =
     getOrElse(default)
 
   def exists(f: (=> B) => Boolean)(implicit F: Functor[F]): F[Boolean] =
-    F.map(run)(_ exists f)
+    F.map(run)(_.exists(f))
 
   def forall(f: (=> B) => Boolean)(implicit F: Functor[F]): F[Boolean] =
-    F.map(run)(_ forall f)
+    F.map(run)(_.forall(f))
 
   def orElse(x: => LazyEitherT[F, A, B])(implicit m: Bind[F]): LazyEitherT[F, A, B] = {
     val g = run
@@ -63,7 +63,7 @@ final case class LazyEitherT[F[_], A, B](run: F[LazyEither[A, B]]) {
     F.map(run)(_.toLazyList)
 
   def map[C](f: (=> B) => C)(implicit F: Functor[F]): LazyEitherT[F, A, C] =
-    lazyEitherT(F.map(run)(_ map f))
+    lazyEitherT(F.map(run)(_.map(f)))
 
   def flatMap[C](f: (=> B) => LazyEitherT[F, A, C])(implicit M: Monad[F]): LazyEitherT[F, A, C] =
     lazyEitherT(M.bind(run)(_.fold(a => M.point(lazyLeft[C](a)), b => f(b).run)))
@@ -137,13 +137,13 @@ object LazyEitherT extends LazyEitherTInstances {
     import LazyOptionT._
 
     def getOrElse(default: => A)(implicit F: Functor[F]): F[A] =
-      F.map(lazyEitherT.run)(_.left getOrElse default)
+      F.map(lazyEitherT.run)(_.left.getOrElse(default))
 
     def exists(f: (=> A) => Boolean)(implicit F: Functor[F]): F[Boolean] =
-      F.map(lazyEitherT.run)(_.left exists f)
+      F.map(lazyEitherT.run)(_.left.exists(f))
 
     def forall(f: (=> A) => Boolean)(implicit F: Functor[F]): F[Boolean] =
-      F.map(lazyEitherT.run)(_.left forall f)
+      F.map(lazyEitherT.run)(_.left.forall(f))
 
     def orElse(x: => LazyEitherT[F, A, B])(implicit m: Bind[F]): LazyEitherT[F, A, B] = {
       val g = lazyEitherT.run
@@ -166,7 +166,7 @@ object LazyEitherT extends LazyEitherTInstances {
       F.map(lazyEitherT.run)(_.left.toLazyList)
 
     def map[C](f: (=> A) => C)(implicit F: Functor[F]): LazyEitherT[F, C, B] =
-      LazyEitherT(F.map(lazyEitherT.run)(_.left map f))
+      LazyEitherT(F.map(lazyEitherT.run)(_.left.map(f)))
 
     def flatMap[C](f: (=> A) => LazyEitherT[F, C, B])(implicit M: Monad[F]): LazyEitherT[F, C, B] =
       LazyEitherT(M.bind(lazyEitherT.run)(_.fold(a => f(a).run, b => M.point(LazyEither.lazyRight[C](b)))))
@@ -314,7 +314,7 @@ sealed abstract class LazyEitherTInstances extends LazyEitherTInstances0 {
 private trait LazyEitherTFunctor[F[_], E] extends Functor[LazyEitherT[F, E, *]] {
   implicit def F: Functor[F]
 
-  override final def map[A, B](fa: LazyEitherT[F, E, A])(f: A => B): LazyEitherT[F, E, B] = fa map (a => f(a))
+  override final def map[A, B](fa: LazyEitherT[F, E, A])(f: A => B): LazyEitherT[F, E, B] = fa.map(a => f(a))
 }
 
 private trait LazyEitherTMonad[F[_], E] extends Monad[LazyEitherT[F, E, *]] with LazyEitherTFunctor[F, E] {
@@ -322,7 +322,7 @@ private trait LazyEitherTMonad[F[_], E] extends Monad[LazyEitherT[F, E, *]] with
 
   def point[A](a: => A): LazyEitherT[F, E, A] = LazyEitherT.lazyRightT(a)
 
-  def bind[A, B](fa: LazyEitherT[F, E, A])(f: A => LazyEitherT[F, E, B]): LazyEitherT[F, E, B] = fa flatMap (a => f(a))
+  def bind[A, B](fa: LazyEitherT[F, E, A])(f: A => LazyEitherT[F, E, B]): LazyEitherT[F, E, B] = fa.flatMap(a => f(a))
 }
 
 private trait LazyEitherTPlus[F[_], E] extends Plus[LazyEitherT[F, E, *]] {
@@ -358,7 +358,7 @@ private trait LazyEitherTFoldable[F[_], E] extends Foldable.FromFoldr[LazyEither
 private trait LazyEitherTTraverse[F[_], E] extends Traverse[LazyEitherT[F, E, *]] with LazyEitherTFoldable[F, E] with LazyEitherTFunctor[F, E] {
   implicit def F: Traverse[F]
 
-  def traverseImpl[G[_]: Applicative, A, B](fa: LazyEitherT[F, E, A])(f: A => G[B]): G[LazyEitherT[F, E, B]] = fa traverse f
+  def traverseImpl[G[_]: Applicative, A, B](fa: LazyEitherT[F, E, A])(f: A => G[B]): G[LazyEitherT[F, E, B]] = fa.traverse(f)
 }
 
 private trait LazyEitherTBifunctor[F[_]] extends Bifunctor[LazyEitherT[F, *, *]] {

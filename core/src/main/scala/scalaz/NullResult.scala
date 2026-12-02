@@ -69,7 +69,7 @@ final class NullResult[A, B] private(_apply: A => Option[B]) {
     NullResult(f(_) flatMap _apply)
 
   def andThen[C](g: B =>? C): A =>? C =
-    g compose this
+    g.compose(this)
 
   def |+|(x: A =>? B)(implicit S: Semigroup[B]): A =>? B =
     for {
@@ -93,7 +93,7 @@ final class NullResult[A, B] private(_apply: A => Option[B]) {
     NullResult(a => apply(a) map (b => (a, b)))
 
   def cancel: A =>? A =
-    carry map (_._1)
+    carry.map(_._1)
 
   def kleisli: Kleisli[Option, A, B] =
     Kleisli(_apply)
@@ -101,7 +101,7 @@ final class NullResult[A, B] private(_apply: A => Option[B]) {
   import std.option._
 
   def state: StateT[A, Option, B] =
-    StateT(carry apply _)
+    StateT(carry.apply(_))
 
   def traverse[F[_]](a: F[A])(implicit T: Traverse[F]): Option[F[B]] =
     T.traverse(a)(_apply)
@@ -164,9 +164,9 @@ sealed abstract class NullResultInstances0 {
   implicit val nullResultProfunctor: Profunctor[NullResult] =
     new Profunctor[NullResult] {
       def mapfst[A, B, C](fab: NullResult[A, B])(f: C => A) =
-        fab contramap f
+        fab.contramap(f)
       def mapsnd[A, B, C](fab: NullResult[A, B])(f: B => C) =
-        fab map f
+        fab.map(f)
       override def dimap[A, B, C, D](fab: NullResult[A, B])(f: C => A)(g: B => D) =
         fab.dimap(f, g)
     }
@@ -185,13 +185,13 @@ sealed abstract class NullResultInstances extends NullResultInstances0 {
       def id[A] =
         NullResult.lift(identity)
       override def compose[A, B, C](f: NullResult[B, C], g: NullResult[A, B]): NullResult[A, C] =
-        f compose g
+        f.compose(g)
       override def split[A, B, C, D](f: NullResult[A, B], g: NullResult[C, D]) =
         f *** g
       override def mapfst[A, B, C](r: NullResult[A, B])(f: C => A) =
-        r contramap f
+        r.contramap(f)
       override def mapsnd[A, B, C](r: NullResult[A, B])(f: B => C) =
-        r map f
+        r.map(f)
       override def arr[A, B](f: A => B) =
         NullResult.lift(f)
       override def first[A, B, C](r: NullResult[A, B]) =
@@ -213,13 +213,13 @@ sealed abstract class NullResultInstances extends NullResultInstances0 {
       override def tailrecM[A, B](a: A)(f: A => NullResult[X, A \/ B]) =
         NullResult(r => BindRec[Option].tailrecM(a)(f(_)(r)))
       override def map[A, B](a: NullResult[X, A])(f: A => B) =
-        a map f
+        a.map(f)
       override def ap[A, B](a: => NullResult[X, A])(f: => NullResult[X, A => B]) =
-        a ap f
+        a.ap(f)
       override def point[A](a: => A): NullResult[X, A] =
         NullResult.always(a)
       override def bind[A, B](a: NullResult[X, A])(f: A => NullResult[X, B]) =
-        a flatMap f
+        a.flatMap(f)
       override def empty[A] =
         NullResult.never[X, A]
       override def plus[A](a: NullResult[X, A], b: => NullResult[X, A]) =
@@ -231,7 +231,7 @@ sealed abstract class NullResultInstances extends NullResultInstances0 {
   implicit def nullResultContravariant[X]: Contravariant[NullResult[*, X]] =
     new Contravariant[NullResult[*, X]] {
       override def contramap[A, B](a: NullResult[A, X])(f: B => A) =
-        a contramap f
+        a.contramap(f)
     }
 }
 

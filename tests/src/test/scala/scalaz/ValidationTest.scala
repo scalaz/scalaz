@@ -29,7 +29,7 @@ object ValidationTest extends SpecLite {
 
     val vi = Validation.success[String, Int](0)
 
-    val voi: Validation[String, Option[Int]] = vi map (Some(_))
+    val voi: Validation[String, Option[Int]] = vi.map(Some(_))
     val ovi: Option[Validation[String, Int]] = vi.point[Option]
     voi must_===(Validation.success[String, Option[Int]](Some(0)))
     ovi must_===(Some(vi))
@@ -73,15 +73,15 @@ object ValidationTest extends SpecLite {
       val fail1 = Validation.failure[String, Int]("1").toValidationNel
       val fail2 = Validation.failure[String, Int]("2").toValidationNel
 
-      (fail1 findSuccess fail2).shows must_===("""Failure(["1","2"])""")
+      fail1.findSuccess(fail2).shows must_===("""Failure(["1","2"])""")
     }
 
     "return first success" in {
       val succ = Validation.success[String, Int](1).toValidationNel
       val fail = Validation.failure[String, Int]("2").toValidationNel
 
-      (succ findSuccess fail).shows must_===(succ.shows)
-      (fail findSuccess succ).shows must_===(succ.shows)
+      succ.findSuccess(fail).shows must_===(succ.shows)
+      fail.findSuccess(succ).shows must_===(succ.shows)
     }
   }
 

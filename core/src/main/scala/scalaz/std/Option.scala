@@ -184,7 +184,7 @@ trait OptionInstances extends OptionInstances0 {
   implicit def optionMin[A](implicit o: Order[A]): Monoid[MinOption[A]] & Band[MinOption[A]] = new Monoid[MinOption[A]] with Band[MinOption[A]] {
     def zero: MinOption[A] = Tag(None)
 
-    def append(f1: MinOption[A], f2: => MinOption[A]) = Tag( (Tag unwrap f1, Tag unwrap f2) match {
+    def append(f1: MinOption[A], f2: => MinOption[A]) = Tag( (Tag.unwrap(f1), Tag.unwrap(f2)) match {
       case (Some(v1), Some(v2)) => Some(Order[A].min(v1, v2))
       case (_f1 @ Some(_), None) => _f1
       case (None, _f2 @ Some(_)) => _f2
@@ -201,7 +201,7 @@ trait OptionInstances extends OptionInstances0 {
   implicit def optionMax[A](implicit o: Order[A]): Monoid[MaxOption[A]] & Band[MaxOption[A]] = new Monoid[MaxOption[A]] with Band[MaxOption[A]] {
     def zero: MaxOption[A] = Tag(None)
 
-    def append(f1: MaxOption[A], f2: => MaxOption[A]) = Tag( (Tag unwrap f1, Tag unwrap f2) match {
+    def append(f1: MaxOption[A], f2: => MaxOption[A]) = Tag( (Tag.unwrap(f1), Tag.unwrap(f2)) match {
       case (Some(v1), Some(v2)) => Some(Order[A].max(v1, v2))
       case (_f1 @ Some(_), None) => _f1
       case (None, _f2 @ Some(_)) => _f2

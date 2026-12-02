@@ -12,7 +12,7 @@ sealed abstract class Liskov[-A, +B] {
   def substCo[F[+_]](p: F[A]): F[B]
   def substCt[F[-_]](p: F[B]): F[A]
 
-  final def *[x[+_, +_], C, D](that: Liskov[C, D]): Liskov[A x C, B x D] = Liskov.lift2(this, that)
+  final def *[x[+_, +_], C, D](that: Liskov[C, D]): Liskov[x[A, C], x[B, D]] = Liskov.lift2(this, that)
 
   final def andThen[C](that: Liskov[B, C]): Liskov[A, C] = Liskov.trans(that, this)
 

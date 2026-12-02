@@ -12,7 +12,7 @@ object NonEmptyListTestJVM extends SpecLite {
   "no stack overflow large list traverse" in {
     import syntax.traverse._
     val largeNel = NonEmptyList.nel(0, IList.fromList((1 to 100000).toList))
-    (largeNel map Option.apply).sequence must_===(Option(largeNel))
+    largeNel.map(Option.apply).sequence must_===(Option(largeNel))
   }
   "stack-safety of tails" in {
     val largeNel = NonEmptyList.nel(0, IList.fill(100000)(0))

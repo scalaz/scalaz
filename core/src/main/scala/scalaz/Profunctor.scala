@@ -74,7 +74,7 @@ object Profunctor {
   implicit def upStarProfunctor[F[_]: Functor]: Profunctor[UpStar[F, *, *]] =
     new Profunctor[UpStar[F, *, *]] {
       def mapfst[A, B, C](h: UpStar[F, A, B])(f: C => A): UpStar[F, C, B] =
-        UpStar(Tag unwrap h compose f)
+        UpStar(Tag.unwrap(h) compose f)
       def mapsnd[A, B, C](h: UpStar[F, A, B])(f: B => C): UpStar[F, A, C] =
         UpStar(a => Functor[F].map(Tag.unwrap(h)(a))(f))
     }

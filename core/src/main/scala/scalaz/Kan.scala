@@ -17,7 +17,7 @@ object Ran {
 
   implicit def ranFunctor[G[_], H[_]]: Functor[Ran[G, H, *]] =
     new Functor[Ran[G, H, *]] {
-      def map[A,B](r: Ran[G, H, A])(f: A => B) = r map f
+      def map[A,B](r: Ran[G, H, A])(f: A => B) = r.map(f)
     }
 
   /**
@@ -84,7 +84,7 @@ trait Lan[G[_], H[_], A] { lan =>
     type I = lan.I
     private[this] val vc = Need(lan.v)
     def v = vc.value
-    def f(gi: G[I]) = g(lan f gi)
+    def f(gi: G[I]) = g(lan.f(gi))
   }
 
 }
@@ -149,7 +149,7 @@ sealed abstract class LanInstances extends LanInstances0 {
 }
 
 private trait LanFunctor[G[_], H[_]] extends Functor[Lan[G, H, *]] {
-  override final def map[A, B](lan: Lan[G, H, A])(g: A => B) = lan map g
+  override final def map[A, B](lan: Lan[G, H, A])(g: A => B) = lan.map(g)
 }
 
 private trait LanApply[G[_], H[_]] extends Apply[Lan[G, H, *]] with LanFunctor[G, H] {

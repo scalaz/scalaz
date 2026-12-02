@@ -57,10 +57,10 @@ sealed abstract class CokleisliInstances extends CokleisliInstances0 {
 }
 
 private trait CokleisliMonad[F[_], R] extends Monad[Cokleisli[F, R, *]] with BindRec[Cokleisli[F, R, *]] {
-  override def map[A, B](fa: Cokleisli[F, R, A])(f: A => B) = fa map f
-  override def ap[A, B](fa: => Cokleisli[F, R, A])(f: => Cokleisli[F, R, A => B]) = f flatMap (fa map _)
+  override def map[A, B](fa: Cokleisli[F, R, A])(f: A => B) = fa.map(f)
+  override def ap[A, B](fa: => Cokleisli[F, R, A])(f: => Cokleisli[F, R, A => B]) = f.flatMap(fa.map(_))
   def point[A](a: => A) = Cokleisli(_ => a)
-  def bind[A, B](fa: Cokleisli[F, R, A])(f: A => Cokleisli[F, R, B]) = fa flatMap f
+  def bind[A, B](fa: Cokleisli[F, R, A])(f: A => Cokleisli[F, R, B]) = fa.flatMap(f)
   def tailrecM[A, B](a: A)(f: A => Cokleisli[F, R, A \/ B]): Cokleisli[F, R, B] = {
     @annotation.tailrec
     def go(a0: A)(r: F[R]): B =
@@ -76,7 +76,7 @@ private trait CokleisliMonad[F[_], R] extends Monad[Cokleisli[F, R, *]] with Bin
 private trait CokleisliCompose[F[_]] extends Compose[Cokleisli[F, *, *]] {
   implicit def F: Cobind[F]
 
-  override def compose[A, B, C](f: Cokleisli[F, B, C], g: Cokleisli[F, A, B]) = f compose g
+  override def compose[A, B, C](f: Cokleisli[F, B, C], g: Cokleisli[F, A, B]) = f.compose(g)
 }
 
 private trait CokleisliProfunctor[F[_]] extends Profunctor[Cokleisli[F, *, *]] {
@@ -89,7 +89,7 @@ private trait CokleisliProfunctor[F[_]] extends Profunctor[Cokleisli[F, *, *]] {
     Cokleisli[F, C, B](fc => fa(F.map(fc)(f)))
 
   override final def mapsnd[A, B, C](fa: Cokleisli[F, A, B])(f: B => C) =
-    fa map f
+    fa.map(f)
 }
 
 private trait CokleisliArrow[F[_]]

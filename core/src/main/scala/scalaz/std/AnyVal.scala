@@ -325,7 +325,7 @@ trait AnyValInstances {
     }
 
     override def unfoldrSumOpt[S](s: S)(f: S => Maybe[(Int @@ Multiplication, S)]) =
-      unfoldlSumOpt[S](s)(f(_) map (_.swap))
+      unfoldlSumOpt[S](s)(f(_).map(_.swap))
   }
 
   implicit val longInstance: Monoid[Long] & Enum[Long] & Show[Long] = new Monoid[Long] with Enum[Long] with Show[Long] {

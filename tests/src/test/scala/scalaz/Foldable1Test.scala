@@ -13,12 +13,12 @@ object Foldable1Test extends SpecLite {
   "maximumOf1" ! forAll {
     (xs: NonEmptyList[Int]) =>
       val f: Int => Double = 1D + _
-      (xs maximumOf1 f) must_===((xs.list.toList.iterator map f).max)
+      xs.maximumOf1(f) must_===((xs.list.toList.iterator map f).max)
   }
   "maximumBy1" ! forAll {
     (xs: NonEmptyList[Int]) =>
       val f: Int => String = _.toString
-      (xs maximumBy1 f) must_===((xs.list zip (xs.list map f)).toList.maxBy(_._2)._1)
+      xs.maximumBy1(f) must_===(xs.list.zip(xs.list.map(f)).toList.maxBy(_._2)._1)
   }
   "minimum1" ! forAll {
     (xs: NonEmptyList[Int]) =>
@@ -27,12 +27,12 @@ object Foldable1Test extends SpecLite {
   "minimumOf1" ! forAll {
     (xs: NonEmptyList[Int]) =>
       val f: Int => Double = 1D + _
-      (xs minimumOf1 f) must_===((xs.list.toList.iterator map f).min)
+      xs.minimumOf1(f) must_===((xs.list.toList.iterator map f).min)
   }
   "minimumBy1" ! forAll {
     (xs: NonEmptyList[Int]) =>
       val f: Int => String = _.toString
-      (xs minimumBy1 f) must_===((xs.list zip (xs.list map f)).toList.minBy(_._2)._1)
+      xs.minimumBy1(f) must_===(xs.list.zip(xs.list.map(f)).toList.minBy(_._2)._1)
   }
 
   "distinct1" ! forAll {

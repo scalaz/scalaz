@@ -44,7 +44,7 @@ object FreeTTest extends SpecLite {
       val g = ().point[FreeTListOption]
 
       // by the monad laws, f1 = f2
-      val f1 = a.point[FreeTListOption] flatMap f
+      val f1 = a.point[FreeTListOption].flatMap(f)
       val f2 = f(a)
 
       // by the substitution property of equality,

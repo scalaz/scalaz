@@ -126,7 +126,7 @@ object CABRunLengthEncoder {
       if(state.input.isEmpty)
         // we have, better emit whatever tokens are stored in the
         // current state
-        emit as true
+        emit.as(true)
       else
         point(false)
     }

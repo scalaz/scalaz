@@ -95,7 +95,7 @@ sealed abstract class DayInstances extends DayInstances1 {
 
       override def cohoist[M[_], N[_]: Comonad](f: M ~> N): Day[F, M, *] ~> Day[F, N, *] =
         new (Day[F, M, *] ~> Day[F, N, *]){
-          def apply[A](a: Day[F, M, A]) = a trans2 f
+          def apply[A](a: Day[F, M, A]) = a.trans2(f)
         }
     }
 

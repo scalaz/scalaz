@@ -143,7 +143,7 @@ sealed abstract class OptionTInstances1 extends OptionTInstances2 {
     new Alt[OptionT[F, *]] with OptionTApply[F] with OptionTPoint[F] {
       override def F: Monad[F] = F0
 
-      def alt[A](a: => OptionT[F, A], b: => OptionT[F, A]): OptionT[F, A] = a orElse b
+      def alt[A](a: => OptionT[F, A], b: => OptionT[F, A]): OptionT[F, A] = a.orElse(b)
     }
 }
 
@@ -221,13 +221,13 @@ private trait OptionTDecidable[F[_]] extends Decidable[OptionT[F, *]] {
 private trait OptionTFunctor[F[_]] extends Functor[OptionT[F, *]] {
   implicit def F: Functor[F]
 
-  override def map[A, B](fa: OptionT[F, A])(f: A => B): OptionT[F, B] = fa map f
+  override def map[A, B](fa: OptionT[F, A])(f: A => B): OptionT[F, B] = fa.map(f)
 }
 
 private trait OptionTApply[F[_]] extends Apply[OptionT[F, *]] with OptionTFunctor[F]{
   implicit def F: Monad[F]
 
-  override final def ap[A, B](fa: => OptionT[F, A])(f: => OptionT[F, A => B]): OptionT[F, B] = fa ap f
+  override final def ap[A, B](fa: => OptionT[F, A])(f: => OptionT[F, A => B]): OptionT[F, B] = fa.ap(f)
 }
 
 private trait OptionTPoint[F[_]] {
@@ -239,7 +239,7 @@ private trait OptionTPoint[F[_]] {
 private trait OptionTBind[F[_]] extends Bind[OptionT[F, *]] with OptionTFunctor[F]{
   implicit def F: Monad[F]
 
-  final def bind[A, B](fa: OptionT[F, A])(f: A => OptionT[F, B]): OptionT[F, B] = fa flatMap f
+  final def bind[A, B](fa: OptionT[F, A])(f: A => OptionT[F, B]): OptionT[F, B] = fa.flatMap(f)
 }
 
 private trait OptionTBindRec[F[_]] extends BindRec[OptionT[F, *]] with OptionTBind[F] {
@@ -277,7 +277,7 @@ private trait OptionTFoldable[F[_]] extends Foldable.FromFoldr[OptionT[F, *]] {
 private trait OptionTTraverse[F[_]] extends Traverse[OptionT[F, *]] with OptionTFoldable[F] with OptionTFunctor[F]{
   implicit def F: Traverse[F]
 
-  def traverseImpl[G[_] : Applicative, A, B](fa: OptionT[F, A])(f: A => G[B]): G[OptionT[F, B]] = fa traverse f
+  def traverseImpl[G[_] : Applicative, A, B](fa: OptionT[F, A])(f: A => G[B]): G[OptionT[F, B]] = fa.traverse(f)
 }
 
 private trait OptionTHoist extends Hoist[OptionT] {
@@ -296,8 +296,8 @@ private trait OptionTHoist extends Hoist[OptionT] {
 private trait OptionTMonadPlus[F[_]] extends MonadPlus[OptionT[F, *]] with OptionTMonad[F] {
   implicit def F: Monad[F]
 
-  def empty[A]: OptionT[F, A] = OptionT(F point none[A])
-  def plus[A](a: OptionT[F, A], b: => OptionT[F, A]): OptionT[F, A] = a orElse b
+  def empty[A]: OptionT[F, A] = OptionT(F.point(none[A]))
+  def plus[A](a: OptionT[F, A], b: => OptionT[F, A]): OptionT[F, A] = a.orElse(b)
 }
 
 private trait OptionTMonadTell[F[_], W] extends MonadTell[OptionT[F, *], W] with OptionTMonad[F] with OptionTHoist {

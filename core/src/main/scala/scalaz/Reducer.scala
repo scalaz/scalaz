@@ -63,7 +63,7 @@ trait Reducer[C, M] {
   }
 
   def unfoldl[B](seed: B)(f: B => Maybe[(B, C)])(implicit M: Monoid[M]): M =
-    unfoldlOpt(seed)(f) getOrElse M.zero
+    unfoldlOpt(seed)(f).getOrElse(M.zero)
 
   def unfoldrOpt[B](seed: B)(f: B => Maybe[(C, B)]): Maybe[M] =
     defaultUnfoldrOpt(seed)(f)
@@ -78,7 +78,7 @@ trait Reducer[C, M] {
   }
 
   def unfoldr[B](seed: B)(f: B => Maybe[(C, B)])(implicit M: Monoid[M]): M =
-    unfoldrOpt(seed)(f) getOrElse M.zero
+    unfoldrOpt(seed)(f).getOrElse(M.zero)
 
   trait ReducerLaw {
     def consCorrectness(c: C, m: M)(implicit E: Equal[M]): Boolean =
@@ -263,7 +263,7 @@ sealed abstract class ReducerInstances {
     override def unfoldr[B](seed: B)(f: B => Maybe[(C, B)])(implicit M: Monoid[M]): M = {
       import  std.function._
       def go(s: B, f: B => Maybe[(C, B)]): Trampoline[M] = f(s) match {
-        case Just((c, b)) => suspend(go(b, f)) map (m => cs(c, m))
+        case Just((c, b)) => suspend(go(b, f)).map(m => cs(c, m))
         case _ => return_[Function0, M](M.zero)
       }
       go(seed, f).run

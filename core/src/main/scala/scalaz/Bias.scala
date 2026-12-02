@@ -65,7 +65,7 @@ private trait LeftTraverse[F[_,_], X] extends Traverse[F[*, X]]
   implicit def F: Bitraverse[F]
 
   def traverseImpl[G[_]:Applicative,A,B](fa: F[A, X])(f: A => G[B]): G[F[B, X]] =
-    F.bitraverseImpl(fa)(f, x => Applicative[G] point x)
+    F.bitraverseImpl(fa)(f, x => Applicative[G].point(x))
 }
 
 private trait RightTraverse[F[_,_], X] extends Traverse[F[X, *]]
@@ -73,7 +73,7 @@ private trait RightTraverse[F[_,_], X] extends Traverse[F[X, *]]
   implicit def F: Bitraverse[F]
 
   def traverseImpl[G[_]:Applicative,A,B](fa: F[X, A])(f: A => G[B]): G[F[X, B]] =
-    F.bitraverseImpl(fa)(x => Applicative[G] point x, f)
+    F.bitraverseImpl(fa)(x => Applicative[G].point(x), f)
 }
 
 private trait UTraverse[F[_,_]] extends Traverse[λ[α => F[α, α]]]

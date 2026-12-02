@@ -36,7 +36,7 @@ sealed abstract class TracedTInstances5 {
   implicit final def tracedTContravariant[W[_]: Functor, C]: Contravariant[TracedT[W, *, C]] =
     new Contravariant[TracedT[W, *, C]]{
       override def contramap[A, B](r: TracedT[W, A, C])(f: B => A) =
-        r contramap f
+        r.contramap(f)
     }
 }
 
@@ -128,7 +128,7 @@ private trait TracedTFunctor[W[_], C] extends Functor[TracedT[W, C, *]] {
   implicit def W: Functor[W]
 
   override final def map[A, B](fa: TracedT[W, C, A])(f: A => B) =
-    fa map f
+    fa.map(f)
 }
 
 private trait TracedTDistributive[W[_], C] extends Distributive[TracedT[W, C, *]] with TracedTFunctor[W, C] {
@@ -166,7 +166,7 @@ private trait TracedTCobind[W[_], C] extends Cobind[TracedT[W, C, *]] with Trace
   implicit def C: Semigroup[C]
 
   override final def cobind[A, B](fa: TracedT[W, C, A])(f: TracedT[W, C, A] => B) =
-    fa cobind f
+    fa.cobind(f)
 }
 
 private trait TracedTComonad[W[_], C] extends Comonad[TracedT[W, C, *]] with TracedTCobind[W, C] {
