@@ -10,7 +10,7 @@ object FibStateExample {
 
     val initialState = (0, 1)
 
-    val (nextFib: State[(Int, Int), Int]) : State[(Int, Int), Int] = for {
+    val nextFib: State[(Int, Int), Int] = for {
       s <- get
       (a,b) = s
       n = a + b
