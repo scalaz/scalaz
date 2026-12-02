@@ -112,7 +112,7 @@ object ApplyUsage {
 
     // log that we are adding, and return the results of adding x and y
     def compute(x: Int, y: Int): Logged[Int] =
-      log("adding " + x + " and " + y) as (x+y)
+      log("adding " + x + " and " + y).as(x+y)
 
     // we log a message "begin", we add two numbers, we log "end",
     // neither calls to "log" compute a value, they are only evaluated

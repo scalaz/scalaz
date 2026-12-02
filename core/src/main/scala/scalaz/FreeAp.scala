@@ -189,6 +189,6 @@ private trait FreeApCobind[F[_]] extends Cobind[FreeAp[F, *]] {
     }
 
   override final def map[A, B](fa: FreeAp[F, A])(f: A => B): FreeAp[F, B] =
-    fa map f
+    fa.map(f)
 }
 

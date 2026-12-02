@@ -115,6 +115,14 @@ object build {
       "-feature",
       "-unchecked"
     ),
+    scalacOptions ++= {
+      scalaBinaryVersion.value match {
+        case "3" =>
+          Seq("-Wconf:msg=it should not be used as infix operator:error")
+        case "2.13" =>
+          Nil
+      }
+    },
     Compile / scalacOptions ++= {
       scalaBinaryVersion.value match {
         case "2.13" =>
