@@ -37,8 +37,7 @@ abstract class SpecLite extends Properties("") with SpecLiteFunctions1 {
     }
     def ![A](a: => A)(implicit ev: (A) => Prop): Unit = in(a)
 
-    infix def in[A](a: => A)(implicit ev: (A) => Prop): Unit = property(context + ":" + s) = Prop { prms =>
-      ev(a).apply(prms) // TODO sort out the laziness / implicit conversions properly
+    infix def in[A](a: => A)(implicit ev: (A) => Prop): Unit = property(context + ":" + s) = Prop { ev(a).apply // TODO sort out the laziness / implicit conversions properly
     }
   }
 

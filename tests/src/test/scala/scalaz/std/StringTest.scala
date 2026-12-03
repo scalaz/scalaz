@@ -117,7 +117,7 @@ object ArbitraryNumbers {
   private def arbitrary[T](implicit a: Arbitrary[T]): Gen[T] = a.arbitrary
 
   implicit val bigInteger: Arbitrary[BigInteger] = {
-    val fromLong: Gen[BigInteger] = Gen.choose(Long.MinValue, Long.MaxValue).map(b => BigInteger.valueOf(b))
+    val fromLong: Gen[BigInteger] = Gen.choose(Long.MinValue, Long.MaxValue).map(BigInteger.valueOf)
     val fromBigInt: Gen[BigInteger] = for {
       n <- arbitrary[BigInt]
     } yield {

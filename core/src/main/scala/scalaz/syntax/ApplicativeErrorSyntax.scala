@@ -11,7 +11,7 @@ final class ApplicativeErrorOps[F[_], S, A] private[syntax](self: F[A])(implicit
     F.handleError(self)(s => F.point(f(s)))
 
   final def attempt: F[S \/ A] =
-    F.handleError(F.map(self)(a => \/.right[S, A](a)))(e => F.point(-\/(e)))
+    F.handleError(F.map(self)(\/.right[S, A]))(e => F.point(-\/(e)))
   ////
 }
 

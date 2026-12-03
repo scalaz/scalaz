@@ -30,7 +30,7 @@ object UnapplyInference {
   def stateTraverse1(): Unit = {
     import scalaz._, Scalaz._
     val ls = List(1, 2, 3)
-    val traverseOpt: Option[List[Int]] = ls.traverse(a => some(a))
+    val traverseOpt: Option[List[Int]] = ls.traverse(some)
     val traverseState: State[Int, List[Int]] = ls.traverse[State[Int,*],Int](a => State((x: Int) => (x+1,a)))
   }
 
@@ -39,7 +39,7 @@ object UnapplyInference {
     import scalaz._, Scalaz._
 
     val ls = List(1, 2, 3)
-    val traverseOpt: Option[List[Int]] = ls.traverseU(a => some(a))
+    val traverseOpt: Option[List[Int]] = ls.traverseU(some)
     val traverseState = ls.traverseU(a => State((x: Int) => (x + 1, a)))
 
     val pair: State[Int, (Int, Int)] = State((x: Int) => (x + 1, x)).tuple(State((x: Int) => (x + 2, x)))

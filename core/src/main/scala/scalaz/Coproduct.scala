@@ -16,8 +16,8 @@ final case class Coproduct[F[_], G[_], A](run: F[A] \/ G[A]) {
 
   def duplicate(implicit F: Cobind[F], G: Cobind[G]): Coproduct[F, G, Coproduct[F, G, A]] =
     Coproduct(run.bimap(
-      x => F.extend(x)(a => leftc(a))
-    , x => G.extend(x)(a => rightc(a)))
+      x => F.extend(x)(leftc)
+    , x => G.extend(x)(rightc))
     )
 
   def copoint(implicit F: Comonad[F], G: Comonad[G]): A =

@@ -37,7 +37,7 @@ object TraverseTest extends SpecLite {
     }
 
     "not blow the stack" in {
-      val s: Option[List[Int]] = List.range(0, 32 * 1024).traverse(x => some(x))
+      val s: Option[List[Int]] = List.range(0, 32 * 1024).traverse(some)
       s.map(_.take(3)) must_===(some(List(0, 1, 2)))
     }
 
