@@ -28,7 +28,7 @@ final class TraverseOps[F[_],A] private[syntax](val self: F[A])(implicit val F: 
 
   /** A version of `sequence` that infers the nested type constructor */
   final def sequenceU(implicit G: Unapply[Applicative, A]): G.M[F[G.A]] /*G[F[A]] */ = {
-    G.TC.traverse(self)(x => G.apply(x))
+    G.TC.traverse(self)(G.apply)
   }
 
   /** A version of `sequence` where a monadic join is applied to the inner result */

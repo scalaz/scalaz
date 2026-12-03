@@ -13,7 +13,7 @@ final case class MaybeT[F[_], A](run: F[Maybe[A]]) {
   def mapF[B](f: A => F[B])(implicit F: Monad[F]): MaybeT[F, B] = new MaybeT[F, B](
     F.bind(self.run) {
       case Empty() => F.point(empty[B])
-      case Just(z) => F.map(f(z))(b => just(b))
+      case Just(z) => F.map(f(z))(just)
     }
   )
 

@@ -80,7 +80,7 @@ class FutureTest extends SpecLite {
       val fa = Future.failed[Int](SomeFailure(1))
 
       val B = Bind[scala.concurrent.Future]
-      B.bind(f)(g => B.map(fa)(g)) must_=== B.ap(fa)(f)
+      B.bind(f)(B.map(fa)) must_=== B.ap(fa)(f)
     }
   }
 

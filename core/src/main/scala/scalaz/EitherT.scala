@@ -75,7 +75,7 @@ final case class EitherT[A, F[_], B](run: F[A \/ B]) {
   /** Map on the right of this disjunction. */
   def mapF[C](f: B => F[C])(implicit M: Monad[F]): EitherT[A, F, C] =
     flatMapF {
-      f andThen (mb => M.map(mb)(b => \/-(b)))
+      f andThen (mb => M.map(mb)(\/-))
     }
 
   def mapT[G[_], C, D](f: F[A \/ B] => G[C \/ D]): EitherT[C, G, D] =
@@ -276,7 +276,7 @@ object EitherT extends EitherTInstances {
 
   /** Construct a disjunction value from a standard `scala.Option`. */
   def fromOption[F[_], A, B](ifNone: => A)(fo: F[Option[B]])(implicit F: Functor[F]): EitherT[A, F, B] =
-    apply(F.map(fo)(o => \/.fromOption(ifNone)(o)))
+    apply(F.map(fo)(\/.fromOption(ifNone)))
 
 }
 
@@ -528,5 +528,5 @@ private trait EitherTMonadReader[E,F[_],R] extends MonadReader[EitherT[E,F,*], R
   implicit def F : MonadReader[F,R]
   
   def ask : EitherT[E,F,R] = EitherT.rightT(F.ask)
-  def local[A](f: R => R)(fa: EitherT[E,F,A]): EitherT[E,F,A] = fa.mapT(e => F.local(f)(e))
+  def local[A](f: R => R)(fa: EitherT[E,F,A]): EitherT[E,F,A] = fa.mapT(F.local(f))
 }

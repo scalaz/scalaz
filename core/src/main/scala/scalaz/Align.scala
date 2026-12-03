@@ -31,7 +31,7 @@ trait Align[F[_]] extends Functor[F] { self =>
     padWith((a, b) => (a, b))
 
   def merge[A](a1: F[A], a2: F[A])(implicit S: Semigroup[A]): F[A] =
-    alignWith[A, A, A](t => \&/.merge(t))(a1, a2)
+    alignWith[A, A, A](\&/.merge)(a1, a2)
 
   def alignSwap[A, B](a: F[A], b: F[B]): F[B \&/ A] =
     alignWith[A, B, B \&/ A](_.swap)(a, b)

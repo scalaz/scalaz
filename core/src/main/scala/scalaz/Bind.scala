@@ -23,7 +23,7 @@ trait Bind[F[_]] extends Apply[F] { self =>
   // These are why IO is not parallel by default, by design.
   override def ap[A, B](fa: => F[A])(f: => F[A => B]): F[B] = {
     val fa0 = Need(fa)
-    bind(f)(x => map(fa0.value)(x))
+    bind(f)(map(fa0.value))
   }
   override def apply2[A, B, C](fa: => F[A], fb: => F[B])(f: (A, B) => C): F[C] = {
     val fb0 = Need(fb)
@@ -69,7 +69,7 @@ trait Bind[F[_]] extends Apply[F] { self =>
 
     /** `ap` is consistent with `bind`. */
     def apLikeDerived[A, B](fa: F[A], f: F[A => B])(implicit FB: Equal[F[B]]): Boolean =
-      FB.equal(ap(fa)(f), bind(f)(f => map(fa)(f)))
+      FB.equal(ap(fa)(f), bind(f)(map(fa)))
   }
   def bindLaw: BindLaw = new BindLaw {}
 

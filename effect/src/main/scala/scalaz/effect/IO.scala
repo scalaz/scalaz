@@ -269,7 +269,7 @@ object IO extends IOInstances {
         } yield ()
       }
     } yield ()
-    newIORef(IList[RefCountedFinalizer]()).bracketIO(after)(s => r.apply.value.run(s))
+    newIORef(IList[RefCountedFinalizer]()).bracketIO(after)(r.apply.value.run)
   }
 
   def tailrecM[A, B](a: A)(f: A => IO[A \/ B]): IO[B] =

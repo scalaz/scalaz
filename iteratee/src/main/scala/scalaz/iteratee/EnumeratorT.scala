@@ -215,7 +215,7 @@ trait EnumeratorTFunctions {
 
         def checkCont1(z: (E => (StepM => IterateeM)) => E => (Input[E] => IterateeM) => IterateeM, lastState: E): (StepM => IterateeM) = {
           def step: E => (StepM => IterateeM) = {
-            state => _.mapCont(k => z(step)(state)(k))
+            state => _.mapCont(z(step)(state))
           }
 
           step(lastState)
