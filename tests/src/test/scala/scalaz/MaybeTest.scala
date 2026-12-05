@@ -83,7 +83,7 @@ object MaybeTest extends SpecLite {
   "empty isn't just" ! check(!empty.isJust)
 
   "empty pattern matches" ! check {
-    empty match {
+    empty[Int] match {
       case Empty() => true
       case _       => false
     }
