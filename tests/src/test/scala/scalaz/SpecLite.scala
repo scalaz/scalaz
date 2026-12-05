@@ -5,17 +5,17 @@ import reflect.ClassTag
 import org.scalacheck._
 
 abstract class SpecLite extends Properties("") with SpecLiteFunctions1 {
-  override val name = this.getClass.getName.stripSuffix("$")
+  private val testClassName: String = this.getClass.getName.stripSuffix("$")
 
   def checkAll(name: String, props: Properties): Unit = {
     for ((name2, prop) <- props.properties) yield {
-      property(name + ":" + name2) = prop
+      property(s"$testClassName.$name:$name2") = prop
     }
   }
 
   def checkAll(props: Properties): Unit = {
     for ((name, prop) <- props.properties) yield {
-      property(name) = prop
+      property(s"$testClassName.$name") = prop
     }
   }
 
@@ -37,7 +37,7 @@ abstract class SpecLite extends Properties("") with SpecLiteFunctions1 {
     }
     def ![A](a: => A)(implicit ev: (A) => Prop): Unit = in(a)
 
-    infix def in[A](a: => A)(implicit ev: (A) => Prop): Unit = property(context + ":" + s) = Prop { ev(a).apply // TODO sort out the laziness / implicit conversions properly
+    infix def in[A](a: => A)(implicit ev: (A) => Prop): Unit = property(s"$testClassName.$context:$s") = Prop { ev(a).apply // TODO sort out the laziness / implicit conversions properly
     }
   }
 
