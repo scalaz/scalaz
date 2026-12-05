@@ -72,7 +72,7 @@ sealed abstract class Heap[A] {
       case Leaf(_) => Empty[A]
       case Node(_, f0)       => {
         val (Node(Ranked(r, x), cf), ts2) = getMin(leq, f0)
-        val (zs, ts1, f1) : (Forest[A], Forest[A], Forest[A]) = splitForest(r, emptyEphemeralStream, emptyEphemeralStream, cf)
+        val (zs, ts1, f1) = splitForest[A](r, emptyEphemeralStream, emptyEphemeralStream, cf)
         val f2 = skewMeld(leq, skewMeld(leq, ts1, ts2), f1)
         val f3 = zs.foldRight(f2)(skewInsert(leq, _, _))
         Heap(s - 1, leq, Node(Ranked(0, x), f3))
