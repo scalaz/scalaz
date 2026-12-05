@@ -112,7 +112,7 @@ sealed abstract class TheseTInstances0 extends TheseTInstances1 {
           fa.mapT(f.apply)
       }
 
-    override def liftM[G[_]: Monad, B](a: G[B]): TheseT[G, A, B] = TheseT(Monad[G].map(a)(\&/.That))
+    override def liftM[G[_]: Monad, B](a: G[B]): TheseT[G, A, B] = TheseT(Monad[G].map(a)(\&/.That.apply))
 
     override implicit def apply[G[_]: Monad]: Monad[TheseT[G, A, *]] = TheseT.theseTMonad[G, A]
   }
@@ -145,8 +145,8 @@ sealed abstract class TheseTInstances extends TheseTInstances0 {
 object TheseT extends TheseTInstances {
   def theseT[F[_], A, B](a: F[A \&/ B]): TheseT[F, A, B] = TheseT(a)
 
-  def `this`[F[_]:Functor, A, B](a: F[A]): TheseT[F, A, B] = TheseT(Functor[F].map(a)(\&/.This))
-  def that[F[_]: Functor, A, B](b: F[B]): TheseT[F, A, B] = TheseT(Functor[F].map(b)(\&/.That))
+  def `this`[F[_]:Functor, A, B](a: F[A]): TheseT[F, A, B] = TheseT(Functor[F].map(a)(\&/.This.apply))
+  def that[F[_]: Functor, A, B](b: F[B]): TheseT[F, A, B] = TheseT(Functor[F].map(b)(\&/.That.apply))
   def both[F[_]: Functor, A, B](ab: F[(A, B)]): TheseT[F, A, B] = TheseT(Functor[F].map(ab) { case (a, b) => \&/.Both(a, b)})
 
 }
