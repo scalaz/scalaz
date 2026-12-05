@@ -75,7 +75,7 @@ final case class EitherT[A, F[_], B](run: F[A \/ B]) {
   /** Map on the right of this disjunction. */
   def mapF[C](f: B => F[C])(implicit M: Monad[F]): EitherT[A, F, C] =
     flatMapF {
-      f andThen (mb => M.map(mb)(\/-))
+      f andThen (mb => M.map(mb)(\/.right))
     }
 
   def mapT[G[_], C, D](f: F[A \/ B] => G[C \/ D]): EitherT[C, G, D] =

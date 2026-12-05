@@ -52,7 +52,7 @@ object LiftIO {
 
   implicit def theseTLiftIO[F[_]: LiftIO, E]: LiftIO[TheseT[F, E, *]] =
     new LiftIO[TheseT[F, E, *]] {
-      override def liftIO[A](ioa: IO[A]) = TheseT(LiftIO[F].liftIO(ioa.map(\&/.That)))
+      override def liftIO[A](ioa: IO[A]) = TheseT(LiftIO[F].liftIO(ioa.map(\&/.That.apply)))
     }
 
   implicit def streamTLiftIO[F[_]: LiftIO: Applicative]: LiftIO[StreamT[F, *]] =
