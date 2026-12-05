@@ -16,11 +16,7 @@ jobs:
         java: [17, 25]
     steps:
     - uses: actions/checkout@v7.0.1
-    - run: |
-        gh extension install github/gh-actions-lock
-        gh actions-lock --verify
-      env:
-        GH_TOKEN: ${{ github.token }}
+    - uses: github/gh-actions-lock@verify/v0.5.1
     - uses: actions/setup-java@v6.3.0
       with:
         java-version: ${{matrix.java}}
