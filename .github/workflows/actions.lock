@@ -8,6 +8,7 @@ workflows:
         - 'actions/setup-java@v6.3.0'
         - 'actions/setup-node@v7.1.0'
         - 'coursier/cache-action@v9.0.1'
+        - 'github/gh-actions-lock@verify/v0.5.1'
         - 'mikepenz/action-junit-report@v6.7.1'
         - 'test-summary/action@v2'
     '.github/workflows/scala-steward.yml':
@@ -77,6 +78,11 @@ dependencies:
         commit: 'sha1-ee0650f98295f27a505e4bfd284c9bfaa913a465'
         owner_id: 24917177
         repo_id: 287573200
+    'github/gh-actions-lock@verify/v0.5.1':
+        ref: 'verify/v0.5.1'
+        commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
+        owner_id: 9919
+        repo_id: 1217640442
     'mikepenz/action-junit-report@v6.7.1':
         ref: 'v6.7.1'
         commit: 'sha1-a16be3a69023e9bd7e748ede768b3282ea7b30ce'
