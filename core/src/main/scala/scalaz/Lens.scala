@@ -407,17 +407,17 @@ trait LensFunctions extends LensFamilyFunctions {
 }
 
 sealed abstract class LensInstances0 { this: LensInstances =>
-  import scala.collection.SeqLike
+  import scala.collection.SeqOps
 
-  implicit def seqLikeLensFamily[S1, S2, A, Repr <: SeqLike[A, Repr]](lens: LensFamily[S1, S2, Repr, Repr]): SeqLikeLensFamily[S1, S2, A, Repr] =
-    SeqLikeLens[S1, S2, A, Repr](lens)
+  implicit def seqOpsLensFamily[S1, S2, A, Repr <: SeqOps[A, Seq, Repr]](lens: LensFamily[S1, S2, Repr, Repr]): SeqOpsLensFamily[S1, S2, A, Repr] =
+    SeqOpsLens[S1, S2, A, Repr](lens)
 
 }
 
 abstract class LensInstances extends LensInstances0 {
   import LensFamily._
   import BijectionT._
-  import scala.collection.SeqLike
+  import scala.collection.SeqOps
   import scala.collection.immutable.Queue
 
   implicit val lensCategory: LensCategory = new LensCategory {
@@ -526,10 +526,10 @@ abstract class LensInstances extends LensInstances0 {
   implicit def mapLensFamily[S1, S2, K, V](lens: LensFamily[S1, S2, Map[K, V], Map[K, V]]): MapLensFamily[S1, S2, K, V] =
     MapLensFamily[S1, S2, K, V](lens)
 
-  type SeqLikeLens[S, A, Repr <: SeqLike[A, Repr]] = SeqLikeLensFamily[S, S, A, Repr]
-  val SeqLikeLens: SeqLikeLensFamily.type = SeqLikeLensFamily
+  type SeqOpsLens[S, A, Repr <: SeqOps[A, Seq, Repr]] = SeqOpsLensFamily[S, S, A, Repr]
+  val SeqOpsLens: SeqOpsLensFamily.type = SeqOpsLensFamily
   /** Provide the appearance of a mutable-like API for sorting sequences through a lens */
-  case class SeqLikeLensFamily[S1, S2, A, Repr <: SeqLike[A, Repr]](lens: LensFamily[S1, S2, Repr, Repr]) {
+  case class SeqOpsLensFamily[S1, S2, A, Repr <: SeqOps[A, Seq, Repr]](lens: LensFamily[S1, S2, Repr, Repr]) {
     def sortWith(lt: (A, A) => Boolean): IndexedState[S1, S2, Unit] =
       lens %== (_ sortWith lt)
 
@@ -540,8 +540,8 @@ abstract class LensInstances extends LensInstances0 {
       lens %== (_.sorted[B])
   }
 
-  implicit def seqLensFamily[S1, S2, A](lens: LensFamily[S1, S2, scala.collection.immutable.Seq[A], scala.collection.immutable.Seq[A]]): SeqLikeLensFamily[S1, S2, A, immutable.Seq[A]] =
-    seqLikeLensFamily[S1, S2, A, scala.collection.immutable.Seq[A]](lens)
+  implicit def seqLensFamily[S1, S2, A](lens: LensFamily[S1, S2, scala.collection.immutable.Seq[A], scala.collection.immutable.Seq[A]]): SeqOpsLensFamily[S1, S2, A, immutable.Seq[A]] =
+    seqOpsLensFamily[S1, S2, A, scala.collection.immutable.Seq[A]](lens)
 
   type QueueLens[S, A] = QueueLensFamily[S, S, A]
   val QueueLens: QueueLensFamily.type = QueueLensFamily
