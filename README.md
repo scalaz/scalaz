@@ -6,7 +6,7 @@ It provides purely functional data structures to complement those from the Scala
 It defines a set of foundational type classes (e.g. `Functor`, `Monad`) and corresponding instances for
 a large number of data structures.
 
-[![IRC](https://img.shields.io/badge/chat-on%20libera-brightgreen.svg)](irc://irc.libera.chat/scalaz)
+[![IRC](https://img.shields.io/badge/chat-on%20libera-brightgreen.svg)](https://web.libera.chat/#scalaz)
 
 ## Getting Scalaz
 
