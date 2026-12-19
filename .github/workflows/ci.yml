@@ -22,12 +22,15 @@ jobs:
         java-version: ${{matrix.java}}
         distribution: zulu
     - uses: coursier/cache-action@v9.0.1
-    - run: ./sbt -v
+    - uses: sbt/setup-sbt@v1.6.1
+    - run: sbt -v
+           --server
            -Dcheck_build_file_imports
            checkGenTypeClasses
            "...${{ matrix.project }}${{ matrix.scala }}/Test/compile"
            $(if [[ "${{ matrix.project }}" == "JS" ]]; then echo "...${{ matrix.project }}${{ matrix.scala }}/Test/fastOptJS"; fi)
-    - run: ./sbt -v
+    - run: sbt -v
+           --server
            "...${{ matrix.project }}${{ matrix.scala }}/test"
            "project /"
            $(if [[ "${{ matrix.project }}" == "JVM" ]]; then echo "publishLocal"; fi)
@@ -54,9 +57,11 @@ jobs:
         java-version: 25
         distribution: zulu
     - uses: coursier/cache-action@v9.0.1
+    - uses: sbt/setup-sbt@v1.6.1
     - id: scala_3_version
       run: echo "value=$(cat .github/scala_3_latest.txt)" >> $GITHUB_OUTPUT
-    - run: ./sbt -v
+    - run: sbt -v
+           --server
            -Dscalaz_scala3_version="${{ steps.scala_3_version.outputs.value }}"
            "print rootJVM/scalaVersion"
            Test/compile
@@ -73,7 +78,9 @@ jobs:
       with:
         node-version: 26
     - uses: coursier/cache-action@v9.0.1
-    - run: ./sbt -v
+    - uses: sbt/setup-sbt@v1.6.1
+    - run: sbt -v
+           --server
            -Dscala_js_wasm
            rootJS/Test/compile
            rootJS/test
