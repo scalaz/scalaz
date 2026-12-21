@@ -31,7 +31,7 @@ jobs:
            $(if [[ "${{ matrix.project }}" == "JS" ]]; then echo "...${{ matrix.project }}${{ matrix.scala }}/Test/fastOptJS"; fi)
     - run: sbt -v
            --server
-           "...${{ matrix.project }}${{ matrix.scala }}/test"
+           "...${{ matrix.project }}${{ matrix.scala }}/testFull"
            "project /"
            $(if [[ "${{ matrix.project }}" == "JVM" ]]; then echo "publishLocal"; fi)
     - uses: mikepenz/action-junit-report@v6.7.1
@@ -83,4 +83,4 @@ jobs:
            --server
            -Dscala_js_wasm
            rootJS/Test/compile
-           rootJS/test
+           rootJS/testFull
