@@ -1,6 +1,14 @@
 package scalaz
 
-/** A universally quantified value */
+/** A universally quantified value.
+  *
+  * Construct a value by implementing `apply` for every type:
+  * {{{
+  * val empty = new Forall[Option] {
+  *   def apply[A]: Option[A] = None
+  * }
+  * }}}
+  */
 trait Forall[P[_]] { self =>
   def apply[A]: P[A]
 
